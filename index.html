@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nibbles Knowledge Base</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff; --bg2: #f6f5f1; --bg3: #eeedea;
+  --text: #1a1a18; --text2: #555550; --text3: #99998f;
+  --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.2);
+  --info-bg: #e6f1fb; --info-text: #185fa5; --info-border: #b5d4f4;
+  --warn-bg: #faeeda; --warn-text: #854f0b; --warn-border: #fac775;
+  --success-bg: #eaf3de; --success-text: #3b6d11; --success-border: #c0dd97;
+  --danger-bg: #fcebeb; --danger-text: #a32d2d; --danger-border: #f7c1c1;
+  --radius: 8px; --radius-lg: 12px;
+  --sidebar: 220px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1a; --bg2: #242422; --bg3: #2b2b28;
+    --text: #f0efe9; --text2: #aaa; --text3: #666;
+    --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.18);
+    --info-bg: #042c53; --info-text: #85b7eb; --info-border: #185fa5;
+    --warn-bg: #412402; --warn-text: #fac775; --warn-border: #854f0b;
+    --success-bg: #173404; --success-text: #97c459; --success-border: #3b6d11;
+    --danger-bg: #501313; --danger-text: #f09595; --danger-border: #a32d2d;
+  }
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+/* NAV */
+.topnav { background: var(--bg); border-bottom: 0.5px solid var(--border2); display: flex; align-items: center; justify-content: space-between; padding: 0 1.25rem; height: 52px; flex-shrink: 0; }
+.topnav .brand { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.topnav .brand i { font-size: 18px; color: var(--info-text); }
+.tab-row { display: flex; gap: 2px; }
+.tab-btn { border: none; background: none; padding: 6px 14px; font-size: 13px; cursor: pointer; color: var(--text2); border-radius: var(--radius); transition: all 0.15s; }
+.tab-btn.active { background: var(--bg2); color: var(--text); font-weight: 500; }
+.tab-btn:hover:not(.active) { background: var(--bg2); }
+
+/* LAYOUT */
+.app { display: flex; flex: 1; overflow: hidden; height: calc(100vh - 52px); }
+
+/* SIDEBAR */
+.sidebar { width: var(--sidebar); border-right: 0.5px solid var(--border); background: var(--bg); display: flex; flex-direction: column; flex-shrink: 0; }
+.sidebar-search { padding: 10px; border-bottom: 0.5px solid var(--border); }
+.sidebar-search input { width: 100%; border: 0.5px solid var(--border2); border-radius: var(--radius); padding: 7px 10px; font-size: 13px; background: var(--bg2); color: var(--text); outline: none; }
+.sidebar-search input::placeholder { color: var(--text3); }
+.cat-filter { padding: 8px 10px 4px; }
+.cat-filter select { width: 100%; border: 0.5px solid var(--border2); border-radius: var(--radius); padding: 6px 8px; font-size: 12px; background: var(--bg2); color: var(--text); outline: none; cursor: pointer; }
+.topic-list { flex: 1; overflow-y: auto; padding: 4px; }
+.topic-item { padding: 8px 10px; border-radius: var(--radius); cursor: pointer; margin-bottom: 2px; border: 0.5px solid transparent; }
+.topic-item:hover { background: var(--bg2); }
+.topic-item.active { background: var(--info-bg); border-color: var(--info-border); }
+.topic-item .ti-name { font-size: 12px; color: var(--text); line-height: 1.4; }
+.topic-item .ti-cat { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.topic-item.active .ti-name { color: var(--info-text); }
+.add-topic-btn { margin: 8px; border: 0.5px dashed var(--border2); border-radius: var(--radius); padding: 8px; font-size: 12px; cursor: pointer; background: none; color: var(--text3); width: calc(100% - 16px); display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.15s; }
+.add-topic-btn:hover { background: var(--bg2); color: var(--text2); border-color: var(--border2); }
+
+/* MAIN PANEL */
+.main { flex: 1; overflow-y: auto; padding: 1.5rem; }
+
+/* SEARCH VIEW */
+.search-hero { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 12px 16px; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+.search-hero i { font-size: 20px; color: var(--text3); }
+.search-hero input { border: none; background: transparent; outline: none; font-size: 16px; color: var(--text); width: 100%; }
+.search-hero input::placeholder { color: var(--text3); }
+.results-count { font-size: 13px; color: var(--text3); margin-bottom: 12px; }
+.results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.topic-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; transition: border-color 0.15s; }
+.topic-card:hover { border-color: var(--border2); }
+.cat-badge { font-size: 11px; font-weight: 500; border-radius: 6px; padding: 2px 8px; display: inline-block; margin-bottom: 6px; }
+.badge-cc { background: var(--info-bg); color: var(--info-text); }
+.badge-claims { background: var(--warn-bg); color: var(--warn-text); }
+.badge-insurance { background: var(--success-bg); color: var(--success-text); }
+.badge-other { background: var(--bg2); color: var(--text2); }
+.t-name { font-size: 13px; color: var(--text); line-height: 1.4; }
+.t-name mark { background: transparent; color: var(--info-text); font-weight: 500; }
+
+/* DETAIL / EDITOR */
+.detail-wrap { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+.detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 1rem; }
+.detail-title { font-size: 18px; font-weight: 500; line-height: 1.4; }
+.detail-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.icon-btn { border: 0.5px solid var(--border2); border-radius: var(--radius); padding: 6px 10px; font-size: 13px; cursor: pointer; background: var(--bg); color: var(--text2); display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s; white-space: nowrap; }
+.icon-btn:hover { background: var(--bg2); }
+.icon-btn.danger { color: var(--danger-text); border-color: var(--danger-border); }
+.icon-btn.danger:hover { background: var(--danger-bg); }
+.icon-btn.primary { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+.icon-btn.primary:hover { opacity: 0.85; }
+.alert-box { background: var(--warn-bg); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; color: var(--warn-text); margin-bottom: 1rem; line-height: 1.5; }
+.script-section h4 { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+.script-section ul { padding-left: 1.1rem; }
+.script-section ul li { font-size: 14px; color: var(--text); line-height: 1.7; margin-bottom: 2px; }
+.copy-bar { margin-top: 1rem; padding-top: 1rem; border-top: 0.5px solid var(--border); display: flex; gap: 8px; }
+
+/* EDITOR FORM */
+.editor-form { display: flex; flex-direction: column; gap: 1rem; }
+.form-group label { display: block; font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; border: 0.5px solid var(--border2); border-radius: var(--radius); padding: 8px 12px; font-size: 14px; background: var(--bg2); color: var(--text); outline: none; font-family: inherit; transition: border-color 0.15s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--info-text); }
+.form-group textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+.points-list { display: flex; flex-direction: column; gap: 6px; }
+.point-row { display: flex; gap: 6px; align-items: flex-start; }
+.point-row textarea { flex: 1; min-height: 52px; }
+.point-row button { border: 0.5px solid var(--danger-border); border-radius: var(--radius); padding: 6px 8px; cursor: pointer; background: none; color: var(--danger-text); flex-shrink: 0; margin-top: 1px; }
+.point-row button:hover { background: var(--danger-bg); }
+.add-point-btn { border: 0.5px dashed var(--border2); border-radius: var(--radius); padding: 7px; font-size: 13px; cursor: pointer; background: none; color: var(--text3); display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.15s; }
+.add-point-btn:hover { background: var(--bg2); color: var(--text2); }
+.form-row { display: flex; gap: 8px; }
+.form-row .form-group { flex: 1; }
+.editor-actions { display: flex; gap: 8px; padding-top: 0.5rem; border-top: 0.5px solid var(--border); }
+.info-note { font-size: 12px; color: var(--text3); padding: 8px 12px; background: var(--bg2); border-radius: var(--radius); }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 4rem 2rem; color: var(--text3); }
+.empty-state i { font-size: 36px; display: block; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: var(--radius-lg); font-size: 13px; display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(8px); transition: all 0.2s; pointer-events: none; z-index: 999; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* CONFIRM MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.modal { background: var(--bg); border-radius: var(--radius-lg); padding: 1.5rem; width: 340px; border: 0.5px solid var(--border2); }
+.modal h3 { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+.modal p { font-size: 13px; color: var(--text2); margin-bottom: 1.25rem; line-height: 1.5; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+.no-results { text-align: center; padding: 2rem; color: var(--text3); font-size: 14px; grid-column: 1/-1; }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand"><i class="ti ti-paw" aria-hidden="true"></i> Nibbles KB</div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTab('search')" id="tab-search"><i class="ti ti-search" style="font-size:14px;margin-right:4px"></i>Search</button>
+    <button class="tab-btn" onclick="switchTab('browse')" id="tab-browse"><i class="ti ti-layout-sidebar" style="font-size:14px;margin-right:4px"></i>Browse & Edit</button>
+  </div>
+</nav>
+
+<div class="app">
+
+  <!-- SIDEBAR (browse/edit mode) -->
+  <aside class="sidebar" id="sidebar" style="display:none">
+    <div class="sidebar-search">
+      <input type="text" id="sidebarSearch" placeholder="Filter topics…" oninput="filterSidebar()" autocomplete="off" />
+    </div>
+    <div class="cat-filter">
+      <select id="sidebarCat" onchange="filterSidebar()">
+        <option value="all">All categories</option>
+        <option value="cc">Credit card</option>
+        <option value="claims">Claims</option>
+        <option value="insurance">Pet insurance</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="topic-list" id="topicList"></div>
+    <button class="add-topic-btn" onclick="newTopic()"><i class="ti ti-plus"></i> Add new topic</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="mainArea">
+
+    <!-- SEARCH TAB -->
+    <div id="searchTab">
+      <div class="search-hero">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="searchInput" placeholder="Search topics… e.g. claim status, card activation, deductible" autocomplete="off" oninput="renderSearch()" />
+      </div>
+      <div class="filter-row" id="searchFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem"></div>
+      <div class="results-count" id="resultsCount"></div>
+      <div class="results-grid" id="resultsGrid"></div>
+      <div id="searchDetail"></div>
+    </div>
+
+    <!-- BROWSE/EDIT TAB -->
+    <div id="browseTab" style="display:none">
+      <div id="detailPanel">
+        <div class="empty-state">
+          <i class="ti ti-hand-click" aria-hidden="true"></i>
+          <p>Select a topic from the sidebar to view or edit it,<br>or click <strong>Add new topic</strong> to create one.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const DEFAULT_TOPICS = [{"cat":"cc","label":"Credit card","name":"Card Activation","script":{"points":["Verify customer identity (if needed).","Ask for the last 4 digits of the card and mailing address.","Confirm card is in the system and escalate to Tier 2."],"alert":"Important: We can still activate cancelled cards."}},{"cat":"cc","label":"Credit card","name":"Annual Fee","script":{"points":["There is no annual fee for the Nibbles Credit Card.","Explain that the annual fee charged is due to a system error.","If disputing: review when it was charged and confirm it.","If requesting waiver: escalate to tier 2."],"alert":"Suggested Script:\nPlease accept my apologies for the confusion. This annual fee charge was an error and should not have occurred. I will coordinate this with our dedicated team to have it corrected and reversed. You will see the adjustment reflect on your account shortly."}},{"cat":"cc","label":"Credit card","name":"Application Denied","script":{"points":["Advise that denials are based on a credit check through the credit reporting agency.","Customer may reapply; however, our system automatically implements a 30-day waiting period between credit card applications. This is a standard security measure designed to protect applicant information and prevent automated fraud."]}},{"cat":"cc","label":"Credit card","name":"Benefits of Nibbles Card","script":{"points":["Complimentary Pet Insurance: This is our biggest perk! It includes accident and illness coverage for one dog or cat (7+ weeks old) with up to $25,000 in annual coverage.","3x Points at the Vet & Pet Stores: You earn 3 points for every $1 spent at licensed veterinarians, groomers, boarders, and pet shops.","1x Points Everywhere Else: For any other purchase where Mastercard is accepted, you still earn 1 point per $1.","Automated Claims: When you use your Nibbles card at the vet, we can actually initiate the insurance claim for you automatically, so you can skip the usual paperwork.","Accepted anywhere major credit cards are accepted."]}},{"cat":"cc","label":"Credit card","name":"Bill Pay, Check, Balance Transfer","script":{"points":["Customer is unable to use their bank's 'Bill Pay' feature because it issues a physical or digital check, which Nibbles does not accept. Since we do not accept checks or cash, walked the customer through our electronic payment options: using the Nibbles dashboard, paying over the phone, or linking a bank account for automatic payments."],"alert":"Suggested Script: I understand the confusion! When you use an online banking bill pay program, it can feel like a direct electronic transfer from your checking account, but the behind-the-scenes process is often different.\n\nEven though the funds are deducted from your account immediately, most banks process these requests by printing and mailing a physical check to us on your behalf. Because Nibbles does not accept physical checks sent through the mail, these payments cannot be processed and will likely be returned to your bank.\n\nI recommend contacting your bank to cancel any pending Bill Pay checks and ensure those funds are returned to your checking account.\n\nTo ensure your payments post correctly and securely, please use one of our approved electronic methods:\nNibbles Dashboard: Log in to your online account to arrange an electronic funds transfer (ACH).\nPhone Support: You can also make a secure payment over the phone at 1-888-267-9970"}},{"cat":"cc","label":"Credit card","name":"Can I Increase My Credit Limit?","script":{"points":["No action needed."],"alert":"At this time, the Nibbles Pet Rewards Credit Card does not offer the option to request a credit limit increase. However, this is a feature our team is actively planning for future development! We recommend keeping your account in good standing, as we will be sure to notify all cardholders as soon as this option becomes available."}},{"cat":"cc","label":"Credit card","name":"Card Lost / Damaged / Stolen","script":{"points":["If you report your Nibbles card as lost or stolen we will lock your card for your protection and reissue you a new card number.","If you report your Nibbles card as damaged your card will remain active while we send you a replacement card.","Initiate a replacement card request — standard delivery is 7–10 business days.","To report via your Nibbles Dashboard:\n>  Login to your Nibbles Dashboard\n>  Click on Nibbles Credit Card\n> Click on Manage\n>  Click on Report lost or stolen card\n>  Follow the steps provided\n> You will receive confirmation once your request is completed, along with an email verifying the details."],"alert":"If they suspect unauthorized use of their card or their card has been damaged, they can contact us immediately via our automated phone system or by reporting it in your Nibbles Dashboard."}},{"cat":"cc","label":"Credit card","name":"Card Not Received","script":{"points":["Use the [NEVER RECEIVED] macro to reply to the customer.","Check dispatch date — allow 7–10 business days for standard delivery.","If past expected delivery window, follow up to tier 2."],"alert":"Standard delivery typically takes up to 4 weeks from the date of approval or request. If it has been longer than 10 business days, feel free to call us for further assistance at 1-888-267-9970."}},{"cat":"cc","label":"Credit card","name":"Change Payment Date","script":{"points":["Scheduled Payments: You can manually schedule a payment for a specific future date (like the 15th) to ensure it aligns with your other due dates.","One-Time Payments: You can log in at any time during your billing cycle to make a payment manually.","Autopay: While the autopay date is generally tied to your statement due date, you can toggle this on or off to manage your cash flow as needed."],"alert":"Unfortunately, we are unable to change your monthly billing cycle or statement closing date. However, you can use the Nibbles Dashboard to manage when your funds actually leave your account to better align with your other bills."}},{"cat":"cc","label":"Credit card","name":"Paper Check, Virtual Check","script":{"points":["If they have already sent a check, they don't have to worry. Since we cannot process checks or cash, we will securely destroy it upon arrival to protect your information. They will just need to use one of the electronic methods above to ensure your balance is covered."],"alert":"Nibbles does not accept payments by check or cash sent through the mail or virtual checks at this time. The best way to make a payment is directly through the Nibbles dashboard or by calling us to pay over the phone. They can easily set up an electronic funds transfer using their U.S. bank account."}},{"cat":"cc","label":"Credit card","name":"Declined / Pending Charge","script":{"points":["If pending: advise that pending charges can take 1–3 business days to clear or fall off.","Bank requires authorization hold for purchases."],"alert":"Even though the payment was declined, they might see a 'Pending' charge on their bank statement. Don't worry, this isn't a successful payment; it's just a temporary hold that will automatically disappear in 3–5 business days."}},{"cat":"cc","label":"Credit card","name":"Dispute Payment / Charge Unauthorized or Fraud","script":{"points":["UNAUTHORIZED OR FRAUD:\nThey did not make or approve the transaction.\nNote: Some customers will initially say a charge is fraudulent, but during the conversation, it may become clear that they actually made the purchase.","AUTHORIZED BUT DISPUTED:\nThey did make the charge, but there is an issue (for example: the merchant didn't provide the product/service or refused a refund or double/duplicate charge). Advice customer to reach out the Merchant First for immediate action.","What to Tell the Customer: We will send you a dispute form that they'll need to complete.","Card Replacement: Only offer a card replacement if the charge was fraudulent/unauthorized.","Transfier to Tier 2 for the Dispute Form."],"alert":"Suggested Script: We take your account security seriously and are taking the following immediate steps:\n\nWe are canceling your current card immediately to prevent further unauthorized charges. A replacement card will be mailed to your address on file and should arrive within up to 4 weeks.\n\nTo begin the formal investigation into this fraudulent activity, we are sending a dispute form to your email. Please complete and return the dispute form as soon as possible. Once received, our team will review the details and work to resolve the matter."}},{"cat":"cc","label":"Credit card","name":"Duplicate Charge / Double Charge","script":{"points":["Pull up the transaction history and confirm the duplicate.","If confirmed: Advise the customer that they will need to reach out the merchant first for immediate action.","If merchant denied the duplicate or double charge, Transfer to Tier 2"],"alert":"Suggested Script: I can definitely help you with that! I do see the two charges for $[amount] from [merchant] on [date].\n\nThe fastest way to get your money back is to contact the merchant [merchant] directly. Most stores can see the error and issue a refund immediately, which usually shows up back in your account within 24 hours.\n\nIf we handle this as a formal dispute on our end, we are required to reach out to the merchant's bank and file a manual request. Because of the banking steps involved, that process is much slower and can take several weeks to resolve.\n\nPlease reach out to Petco first to see if they can void that extra charge today. If they are unable to help you, just let us know and we can step in to assist!"}},{"cat":"cc","label":"Credit card","name":"Autopay Date vs. Due Date","script":{"points":["Due date is the last date a payment can be made without incurring a late fee.","Advise the customer to set their autopay at least 2 days before the due date to avoid late fees.","If a late fee was charged due to autopay timing, escalate to tier 2 for possible waiver."],"alert":"The due date is the deadline to pay your bill to avoid late fees and interest, usually ~21 days after the billing cycle ends. The autopay date is the scheduled day a payment is automatically drafted, typically set on or before the due date to ensure on-time payment."}},{"cat":"cc","label":"Credit card","name":"Can I Be Reimbursed If I Used A Different Card?","script":{"points":["Suggest to use their card for auto claim and rewards points."],"alert":"They can absolutely use a different card! Please note that they wouldn't receive 3x points or the auto claim email, but they can still submit your claim manually through your Nibbles customer dashboard."}},{"cat":"cc","label":"Credit card","name":"Error 04: ACH Return","script":{"points":["The code is indicating that the account used was Invalid or indicating an Invalid Account Number Structure.","This means the bank account or routing number used for a payment has a formatting issue, such as the wrong number of digits or a typo.","Tell the customer to double check with their bank account and make sure they double check their account info entered on the payment."],"alert":"Suggested Script: It looks like there's a small formatting error with the bank details provided. This usually happens if a digit is missing or if a debit card number was entered by mistake instead of the actual bank account number.\nCould you please double-check your bank's 9-digit routing number and your account number? Once you've confirmed those numbers, you can re-enter them in your dashboard to retry the payment!"}},{"cat":"cc","label":"Credit card","name":"Error 05: Do Not Honor","script":{"points":["The error message is a generic response from the issuing bank.","It means they have rejected the transaction but chose not to provide a specific reason for security or privacy.","A safeguard for unusual purchases (e.g., high-value items or new locations)"],"alert":"Suggested Script:\nWe apologize for the inconvenience and are aware that some transactions are being declined due to current security protocols. Our team is actively reviewing and refining this process to ensure a smoother payment experience while maintaining high security standards. Your card is in good standing. If it declines again please do reach back out to us."}},{"cat":"cc","label":"Credit card","name":"Error: AVS No Match","script":{"points":["This error means the billing address or ZIP code you entered doesn't match what's on file.","Please double-check your most recent bank statement to ensure the address matches exactly, including any apartment or unit numbers.","To fix this, go to the Payments section of your Nibbles Dashboard. Remove the bank information and re-add it, making sure the billing address matches your bank's records perfectly."]}},{"cat":"cc","label":"Credit card","name":"How To Activate My Card","script":{"points":["For security reasons, you must follow the card activation steps provided when you receive your card.","You can activate your card by visiting nibbles.com/q/signin?next=/activate.","If you do not activate your card within 30 days of receiving it, please reach out to us directly at support@nibbles.com to complete activation.","Using or activating your card, or making any transaction with it, indicates that you accept the terms of the credit card agreement."]}},{"cat":"cc","label":"Credit card","name":"How To Get Nibbles Card","script":{"points":["Step 1: Check Your Pet's Eligibility: You'll first head to nibbles.com and enter a few details about your pet (breed, age, etc.) to see if they qualify for the built-in insurance.","Step 2: Pre-Qualification: You'll then provide some basic personal info to see if you pre-qualify for the card itself. This is a 'soft pull' and won't impact your credit.","Step 3: Review & Accept: If you like the offer, you can officially apply. This final step involves a hard credit pull, and once approved, your physical card will be on its way!\"","Nibbles is not available in WA, CO, MA, ME."],"alert":"Just a heads-up, we aren't currently available to residents in WA, CO, MA, or ME."}},{"cat":"cc","label":"Credit card","name":"How Nibbles Credit Card Works?","script":{"points":["Nibbles card is a credit card — customer spends up to their credit limit and pays the balance by the due date.","If paid in full each month, no interest is charged.","If a balance is carried, APR applies.","Purchases earn reward points redeemable for pet expenses."],"alert":"It has no annual fee, includes up to $25,000 in pet insurance for one eligible pet, and offers a rewards program.\nYou earn 3x rewards on pet-related purchases and at the vet, plus 1x rewards on everything else where Mastercard is accepted.\nThe card also allows you to manage your pet's health and finances in one platform, including automated claim filing emails when you use the card for vet visits."}},{"cat":"cc","label":"Credit card","name":"How Reward Points Work","script":{"points":["3x Points: Earn 3 points for every $1 spent at pet stores, pet services (grooming, boarding), and any licensed veterinarian.","1x Points: Earn 1 point for every $1 spent on all other purchases wherever Mastercard is accepted.","Value: 100 points are equal to $1.00 (or 1 cent per point).","Unlimited Potential: There is no cap on the number of points you can earn."],"alert":"Rewards are not cash-transferable and can only be applied as statement credits.\n\nPoints don't expire as long as your Nibbles Card account remains open and in good standing.\n\nYou can view the full rewards addendum here https://nibbles.com/agreements/"}},{"cat":"cc","label":"Credit card","name":"How To Find Reward Points?","script":{"points":["Log in to the Nibbles app or dashboard.","Tap the three lines in the top right to open the menu","Select \"Nibbles Credit Card\"  from the menu","Tap the \"Rewards\" tab to view or redeem your rewards on this screen."]}},{"cat":"cc","label":"Credit card","name":"Interest Charge / Annual Percentage Rate (APR)","script":{"points":["While the Nibbles Card has no annual fee, it is a standard credit card, which means interest (APR) is charged if a balance is carried over from one month to the next.","If you pay your 'Statement Balance' in full by the due date every month, you actually won't owe any interest at all! However, if only the 'Minimum Payment' is made, interest starts to build up on the remaining amount.","Can I Request To Lower APR?\nNo, you cannot request a lower APR at this time.","To avoid interest: pay the full statement balance by the due date each month."],"alert":"The current annual interest rate (APR) for the Nibbles Credit Card is determined by adding a percentage margin to the U.S. Prime Rate. In the case of Nibbles, the card APR is 17.74% + U.S. Prime Rate. It may increase or decrease if the U.S. Prime Rate changes. U.S. Prime Rate is determined by the Federal Reserve and shifted based on current economic conditions."}},{"cat":"cc","label":"Credit card","name":"Is There A Minimum Payment Required?","script":{"points":["Yes, a minimum payment is required each billing cycle.","The minimum payment is shown on the monthly statement.","Paying only the minimum will incur interest on the remaining balance.","Recommend paying in full to avoid interest charges."],"alert":"Yes, there are monthly minimum payments required with each statement to keep your account in good standing, although there is no minimum spend required to start using the card or for pet insurance to activate."}},{"cat":"cc","label":"Credit card","name":"Autopay Cancel Request","script":{"points":["Remind them of their next due date to avoid a missed payment."],"alert":"You can cancel autopay anytime by going to the Payment Center in your Nibbles Dashboard. Once signed in, go to the Billing section under Account Management, you can edit or cancel your automatic payment settings easily."}},{"cat":"cc","label":"Credit card","name":"Not Compatible With Lead Bank","script":{"points":["This scenario happens when the automated system (like Plaid) can't \"talk\" to the customer's specific bank.","Since Lead Bank (the partner bank for Nibbles) needs a secure connection, we have to switch to the Manual Verification method.","To resolve this, the agent should inform the customer that manual account linking instructions will be sent via email."],"alert":"Suggested Script: It looks like your bank's security settings are currently incompatible with our standard automated linking system. Don't worry, though—we can still get your account connected! I am going to send you an email with instructions on how to link your bank manually.\n\nOnce verified, your bank will be fully linked and ready for payments! We apologize for the extra step, but this ensures your financial data remains 100% secure."}},{"cat":"cc","label":"Credit card","name":"Redeem Rewards","script":{"points":["Log in to the Nibbles app or dashboard.","Go to 'Rewards' > 'Redeem.'","Select the amount or item to redeem points for.","Redemption is typically applied as a statement credit."],"alert":"You can do this by clicking \"Redeem\" on your dashboard homepage in the Rewards section or on the Rewards tab of the Nibbles Credit Card area in your account dashboard."}},{"cat":"cc","label":"Credit card","name":"Payment In Dashboard","script":{"points":["Log in to the Nibbles dashboard.","Navigate to 'Payments' > 'Make a Payment.'","Enter the payment amount and select the bank account to pay from.","Confirm and submit. Allow 1–3 business days for processing."],"alert":"To ensure your payment is processed securely, all Nibbles Credit Card payments must be made electronically through your online dashboard. We currently do not accept payments via mail (cash or check)."}},{"cat":"cc","label":"Credit card","name":"Payment Over The Phone","script":{"points":["To keep your payment information fully protected, we don't actually take credit card details over the phone."],"alert":"Please call us back and select Option 2 when prompted. It's important to hit Option 2 right away; if you skip it or stay on the line, you'll be sent back to a live agent, and we'll have to start the process over."}},{"cat":"cc","label":"Credit card","name":"Error: Invalid CVC2","script":{"points":["The security code (CVV) entered doesn't match the code for this card.","This is a common reason for a declined transaction and usually happens if the code is entered incorrectly.","Please verify the code on your card and try the purchase again.","If you're still having trouble, double-check your other card details or try an alternative payment method."]}},{"cat":"cc","label":"Credit card","name":"Acceptable Payment Method","script":{"points":["Electronic funds transfer (ACH) from a U.S. checking or savings account via the Nibbles website dashboard","Payments over the phone","Automatic payments set up through the Nibbles dashboard","Payments by credit card, debit, check, cash, or mail are not accepted."]}},{"cat":"cc","label":"Credit card","name":"How To Link My Bank Account","script":{"points":["Sign in: https://nibbles.com/q/signin","View linked accounts: https://nibbles.com/q/linked-accounts","Add an account in the payment flow: https://nibbles.com/q/payment","If verification fails, please send a screenshot of the error so we can review it."]}},{"cat":"claims","label":"Claims","name":"Claim Status: Paid","script":{"points":["The claim has been reviewed, approved, and payment has been issued.","If they haven't received payment: escalate to Tier 2"],"alert":"Suggested Script: I am happy to confirm that your recent claim has been approved and the status is now Paid.\n\nWe have issued your reimbursement via check, which will be mailed to the address currently on file for your Nibbles account. You can expect to receive it within 5 to 10 business days.\n\nYou can always double-check your mailing address in your Nibbles Dashboard.\n\nThank you for choosing Nibbles to help care for your pet! Please let me know if you have any other questions."}},{"cat":"claims","label":"Claims","name":"Claim Status: Pending Payment","script":{"points":["The claim has been approved and is queued for payment processing.","Advise that payment typically processes within 3–5 business days.","If waiting beyond the window: escalate to tier 2."],"alert":"Suggested Script: Thank you for checking in on your claim status!\n\nI am happy to share that your claim has been approved and is now Pending Payment. Our team is currently finalizing the transaction to send your reimbursement.\n\nA check will be issued and mailed to the address we have on file for your Nibbles account. You should receive your check in the mail within 5 to 10 business days. Once the status officially switches to 'Paid,' you'll know the check is on its way.\n\nWe appreciate your patience throughout the review process! Please let me know if you have any other questions in the meantime."}},{"cat":"claims","label":"Claims","name":"Claim Status: Awaiting Review","script":{"points":["The claim has been submitted and is in the queue for a claims adjuster to review.","Standard review time is within the 45-day claims window.","Advise the customer to watch for any emails requesting additional documents."],"alert":"Suggested Script: Thank you for checking in on the status of your claim!\n\nI have looked into your account, and your claim is currently Awaiting Review. This status means your submission is in our queue and has not been processed yet. Our claims team reviews each case thoroughly to ensure all benefits are applied correctly.\n\nYou don't need to take any action right now. Our team will review the documentation you provided. We will email you immediately if we require further information or once a decision has been made. Thank you for your patience while we work through our current queue. \n\nIf you have any other questions about your Nibbles Card or your pet's coverage, please feel free to reach out."}},{"cat":"claims","label":"Claims","name":"Claim Status: Submitted","script":{"points":["The claim has been received and is in the system.","It is now in the review queue.","Advise the customer to allow processing time per the 45-day window.","They will be notified by email when the status updates."],"alert":"Suggested Script: I have checked your account and can confirm that your claim is currently in Submitted status. \n\nThis means that we have successfully received your submission and it is now in our queue awaiting review by our claims team. \n\nWhat happens next?\nReview: A claims specialist will review your pet's medical records and the invoice provided to determine coverage.\n\nNotification: You will receive an automated email notification the moment the status changes to \"Processed\" or if we require any additional information from your vet. \n\nIn the meantime, you can continue to track the progress of your claim anytime through your Nibbles Member Portal."}},{"cat":"claims","label":"Claims","name":"Claim Status: User Needs Action","script":{"points":["The claims team requires additional information or documents from the customer.","Ask the customer to log in to the dashboard and check the 'Action Required' notification.","Common requests: missing medical records, missing receipts, or additional vet documentation.","Once submitted, the claim will return to review."],"alert":"Our claims team has started the review, but the status is currently \"Need User Action.\" To complete the process and determine your reimbursement, we require the following additional information:\n\n[Insert specific requirement, e.g., Full medical records from the last 2 years]\n[Insert specific requirement, e.g., An itemized invoice showing the breakdown of costs]\n\nHow to submit:\nYou can upload these documents directly through your Nibbles Member Portal or simply reply to this email with the files attached.\n\nOnce we receive these details, we'll jump back into the review immediately."}},{"cat":"claims","label":"Claims","name":"Claim Status: Initial / Error","script":{"points":["This status typically means the claim was started but not fully submitted, or there was a submission error.","Ask the customer to log in and check if the claim was fully completed and submitted.","If an error occurred: advise them to try resubmitting or contact support.","Escalate if the error persists."],"alert":"Suggested Script: Upon reviewing your account, I can see that your claim is currently in \"Initial/Error\" status. This means that while the claim has been created, it has not yet been officially submitted to our claims team for processing.\n\nTo get your claim moving, please follow these steps:\nLog in to your Nibbles Member Portal.\nNavigate to the \"Claims\" tab and find your draft for [Date of Service].\nEnsure all required fields (itemized invoice and vet notes) are attached.\nClick the \"Submit Claim\" button at the bottom of the page.\n\nIf you encounter any error messages while trying to submit, please reply to this email with a screenshot of the error, and I will be happy to investigate further for you."}},{"cat":"claims","label":"Claims","name":"I Don't Have The 18-24 Months Medical Record","script":{"points":["Schedule a Wellness Visit: If you haven't been to a vet recently, please take your dog in for a routine physical exam.","Request SOAP Notes: Ask the veterinarian for the SOAP notes (Subjective, Objective, Assessment, and Plan) from the exam. This is a detailed report of the doctor's findings (heart, lungs, weight, etc.).","Just a heads-up: Since this is the starting point, any health issues noted in these current records will be considered pre-existing and won't be eligible for coverage in future claims.","Once we have that baseline on file, you're all set! Plus, remember that if you use your Nibbles Card for this visit, you'll earn 3x rewards points on the cost of the exam."],"alert":"This is a standard process that protects you; it proves your dog was healthy when the policy started, so that if they get sick later, we can't claim it was a \"pre-existing condition.\""}},{"cat":"claims","label":"Claims","name":"How To Expedite Claims","script":{"points":["MACRO: EXPEDITE CLAIM REQUEST","MACRO: EXPEDITE CLAIM REQUEST TO OWNER"],"alert":"Pull Up Macro And Use This Keyword:"}},{"cat":"claims","label":"Claims","name":"Why I Need To Upload Invoice?","script":{"points":["If the customer paid with the Nibbles card, the transaction may be automatically tracked.","However, a receipt or invoice from the vet is still typically required to document the services rendered.","Advise the customer to request an itemized receipt or invoice from their vet."],"alert":"Even though you used your Nibbles Card, we still need you to upload a copy of your itemized receipt or invoice for the claim. While we can see the payment, the insurance team needs the itemized details to see exactly what services were provided (like exams, meds, or tests) to confirm they are covered under your policy."}},{"cat":"claims","label":"Claims","name":"How To File A Claim","script":{"points":["Step 1: Gather Your Documents\nBefore starting, ensure you have clear copies of:","Navigate to 'Claims' > 'File a Claim.'","Itemized Veterinary Invoice(s): Must show the pet's name, date of service, and total amount.","Proof of Payment: Your receipt or bank confirmation.","Medical Records: Detailed doctor's exam notes and lab results.\nNote: If this is your first claim, please include your pet's complete medical history.","Step 2: Submit via your Dashboard\nLog in to your Nibbles Dashboard.","Click the Menu icon (three lines) in the upper left-hand corner.","Select \"Create a Claim\" and follow the prompts to upload your files.","Pro-Tip: When taking a photo of your documents, ensure the image is legible and all four corners of the page are visible."]}},{"cat":"claims","label":"Claims","name":"Claim Timeframe","script":{"points":["Claim Process: 45 Days","Claim To Be Filed After Transaction: 180 Days"],"alert":"Suggested Script: Script:\nThank you for following up on the status of your claim. I understand that waiting for a reimbursement can be frustrating, especially after a month has passed.\n\nI want to reassure you that your claim is safely in our system. Currently, we are experiencing a high volume of submissions, which has extended our processing times. While we always aim for a quick turnaround, our standard review period can take up to 45 days to ensure every claim is handled with complete accuracy.\n\nThe good news is that our team is expanding to better support our members and reduce these wait times moving forward! We are working hard to get through the queue, and you will receive an automated email the moment your claim is finalized.\n\nThank you so much for your continued patience. Please let me know if there is anything else I can assist you with in the meantime!"}},{"cat":"claims","label":"Claims","name":"What Happen After I Submit A Claim?","script":{"points":["1. Sign into the Nibbles Dashboard at any time.","2. Select the pet you would like to view the claim for from the dashboard home.","3. Select the \"claims\" tab in the center of the screen.","4. Select the claim you would would like to view.","5. You can view the status, history, and records on this details page.","6. When your claim has been completed you can view the explanation of benefits and any payout information on this page."],"alert":"After your claim has been submitted, we will review the invoice(s) along with any supporting documents.  If more information is needed, we will reach out to your vet directly. Please note, this may delay the processing time.\n\nYou will receive an email once your claim has been completed. To view the results, please follow the instructions below:"}},{"cat":"claims","label":"Claims","name":"How Automatic Claims Work","script":{"points":["1. Use Your Nibbles Card: Simply pay with your Nibbles Card at the vet for your pet's visit.","2. We Detect the Visit: Our system will detect the visit and automatically begin the claims process.","3. Confirm with Us: You will receive a quick email or text asking if you would like us to file the claim for you.","4.We Handle the Paperwork: If you say yes, we will contact the vet to gather the visit details and itemized receipt. We will then submit the claim on your behalf.","If we ever need more information from you or can't get the records from the vet, we will follow up directly with you to ensure your claim is processed smoothly."],"alert":"We've designed our automatic claims process to be as simple and stress-free as possible for you. When you use your Nibbles Card at your veterinarian's office, we handle the rest with these simple steps:"}},{"cat":"claims","label":"Claims","name":"Required Documents / What To Submit?","script":{"points":["Primary Claim Documents\nItemized Invoice: A full breakdown of all treatments, medications, and services from the visit.","Proof of Payment: Since Nibbles is a reimbursement service, we need the receipt showing the bill was paid in full.","Mandatory Medical Records\nVisit/SOAP Notes: Detailed exam summaries from your vet describing the symptoms and the final diagnosis.","Medical records for the past 18-24 months.","These records help our claims team identify any pre-existing conditions and ensure you get the maximum reimbursement allowed under your plan.","You can upload these directly to your Nibbles Dashboard under the \"Create a Claim\" section."],"alert":"To ensure your claim is processed smoothly and without delays, please make sure you have the following official documents from your licensed veterinarian ready to upload:"}},{"cat":"claims","label":"Claims","name":"Request To Upload Invoice","script":{"points":["Guide the customer to log in to the dashboard.","Navigate to 'Claims' > select the relevant claim > 'Upload Documents.'","Accepted formats: PDF, JPG, PNG.","Advise that uploads may take 1-2 business days to process on the claim."],"alert":"Suggested Script: To ensure the fastest possible processing and reimbursement, please upload a copy of your invoice directly to your Nibbles Dashboard.\n\nHow to upload:\nLog in to your account.\nSelect 'Create a Claim' from the menu.\nAttach the itemized invoice and proof of payment.\n\nSubmitting through the dashboard ensures our medical team receives the paperwork immediately so we can process your claim faster.\n\nPlease let us know if you have any questions while uploading!"}},{"cat":"claims","label":"Claims","name":"How To Check My Claim Status?","script":{"points":["Sign into the Nibbles Dashboard.","Select your pet from the dashboard home.","Click the \"claims\" tab.","Select the claim you want to view.","You can see the status, history, and records there. You'll also get an email when your claim is completed with details and payout info."]}},{"cat":"claims","label":"Claims","name":"How Do I Get My Reimbursement?","script":{"points":["Check: 7-10 business days."],"alert":"The check will be sent directly to the mailing address we have on file for your account. You can expect it to arrive within 5 to 10 business days after the payment has been issued. If you have recently moved or want to double-check that your address is correct, you can view your details anytime on your Nibbles Dashboard."}},{"cat":"claims","label":"Claims","name":"How to request SOAP notes from vet","script":{"points":["You can also check this link for more info on how to request this SOAP from your vet: https://support.nibbles.com/hc/en-us/articles/48794949520923-Understanding-your-pet-healthcare-records","Ask for SOAP notes (Subjective, Objective, Assessment, Plan) for the visit in question.","Most vets can email or fax records within 1-3 business days."],"alert":"You can usually request these directly from your vet's office-they can email them to you as a PDF, and you can upload them right to your Nibbles portal. As soon as those are in, we'll be able to get your claim back on track!"}},{"cat":"claims","label":"Claims","name":"File A Claim Appeal / Reconsideration","script":{"points":["If your claim was denied, you can request an appeal or reconsideration by following these steps:","Email your request: Send it to support@odieclaims.com.","Attach evidence: Include any new supporting documents, such as medical records, invoices, or test results.","Watch the deadline: Ensure your request is submitted within 30 days of the date on your claim determination letter.","If you have questions about the denial or need clarification, please contact the claims team at","(Odie Claims 877-327-0471)","(Rainwalk Claims 844-520-0041)"],"alert":"If the customer wants us to file an appeal, send it to tier 2."}},{"cat":"claims","label":"Claims","name":"Denied Complaints, EOB (Explanation Of Benefits)","script":{"points":["Upon checking the status of your claim, I must inform you that your claim has been denied. We have uploaded an Explanation of Benefits (EOB) to your Nibbles dashboard, which outlines the specific reasons for this decision.","For your convenience, I have also attached a copy of the EOB to this email so you can review it immediately. Please look over the details, and if you have any questions or if there is additional information you believe we should consider, please let us know. We are here to help you through this process."],"alert":"(PLEASE ATTACH EOB >CLICK DOWNLOAD>DRAG TO PUBLIC REPLY)"}},{"cat":"insurance","label":"Pet insurance","name":"Add Another Pet","script":{"points":["Nibbles is not available in WA, CO, MA, ME - confirm the customer's state first."],"alert":"You can definitely add more pets to your account! While your Nibbles card provides free insurance for one eligible pet, you can add others for an additional monthly premium. The best part is that you'll receive a multi-pet discount of up to 5% for each added pet. The specific charge depends on your pet's age and breed and location, so you can get a quick, customized quote by clicking 'Add a Pet' on your Nibbles Dashboard."}},{"cat":"insurance","label":"Pet insurance","name":"Allergies","script":{"points":["Allergies may be considered a pre-existing condition if diagnosed before enrollment.","If the allergy is a new diagnosis after enrollment, it may be covered depending on the plan.","Advise the customer to file a claim and submit relevant vet documentation."],"alert":"Pet allergies are not covered if they are considered a pre-existing condition. This means if a health condition was known or symptomatic prior to starting your pet insurance plan, your vet bill would not be covered.\n\nHowever, if you have an active Nibbles policy and your pet develops allergies for the first time after the waiting period, treatment would be covered under your pet health plan."}},{"cat":"insurance","label":"Pet insurance","name":"Change My Coverage (add or remove)","script":{"points":["You can change your coverages at any time, but most upgrades (such as adding new coverage) require canceling your current policy and starting a new one.","When you do this, your waiting periods will reset.\nAny condition your pet was seen for before the new policy starts may be considered pre-existing, even if it was previously covered.","Some downgrades (like removing coverage) can be done mid-year or at your yearly renewal without canceling the policy."]}},{"cat":"insurance","label":"Pet insurance","name":"Co-Insurance","script":{"points":["Coinsurance only kicks in after the annual deductible has been fully paid for the year.","Customers can choose to upgrade to a 90% reimbursement plan (making their coinsurance only 10%) for an additional monthly fee.","If your pet has a covered emergency that costs $1,000 and you have already met your annual deductible:","Nibbles will reimburse you $800 (80%).","Your share (coinsurance) would be $200 (20%)."],"alert":"Coinsurance is the portion of the vet bill that you pay after your deductible is met. With the standard Nibbles base plan, we offer an 80% reimbursement rate. This means that for any covered claim, Nibbles pays 80% of the cost, and your coinsurance is the remaining 20%"}},{"cat":"insurance","label":"Pet insurance","name":"Does My Pet Have Coverage Outside The US?","script":{"points":["Your insurance policy provides coverage for treatments while the pet is in United States of America, Canada, or any region under US government control, including territories or military installations/bases in foreign countries. If your pet requires medical treatment or veterinary services while in these specified locations, the policy will cover the associated costs as per the terms and conditions of the insurance contract.","However, it's important to note that any medical treatments or veterinary services received outside of the specified coverage area would likely not be covered under this policy. If your pet requires medical attention in a different country or region, you may need to purchase additional travel insurance or seek veterinary care locally."]}},{"cat":"insurance","label":"Pet insurance","name":"Pet Insurance Eligibility","script":{"points":["The eligibility for complimentary insurance is determined by a comprehensive model that considers a range of factors, including your pet's age, breed, and general health. The model also takes into account any pre-existing conditions, local veterinary costs, and standard underwriting guidelines.","There are also certain health conditions that, unfortunately, would make a pet ineligible for a policy at this time. These include Addison's disease, Cushing's disease, diabetes, cancer, Feline Leukemia Virus (FELV), and Feline Immunodeficiency (FIV).","Even if your pet isn't eligible for the complimentary insurance benefit today, you can still apply for the Nibbles Mastercard and unlock wonderful benefits, such as earning 3x rewards on eligible pet-related purchases. We're here to help you care for your pet in every way we can."]}},{"cat":"insurance","label":"Pet insurance","name":"Can I Change The Pet?","script":{"points":["1. Sign in to Nibbles.com","2. Select \"Add a Pet\" from your dashboard.","3. Follow the prompts to customize her coverage."],"alert":"You can change the pet on your policy if your current pet passes away or is rehomed. The new pet must be eligible based on age, breed, health, pre-existing conditions, local veterinary costs, and underwriting guidelines."}},{"cat":"insurance","label":"Pet insurance","name":"Deceased Pet or Change Pet","script":{"points":["Express condolences to the customer.","Advise that the existing policy for the deceased pet will need to be cancelled.","A refund may apply for unused premium.","If the customer wants to add a new pet: initiate a new enrollment or cancel and rewrite process."],"alert":"When a pet passes away, the existing policy must be canceled rather than transferred. The customer should then log back into the dashboard to \"add a pet\" instead of \"applying,\" to avoid confusion with their credit card application."}},{"cat":"insurance","label":"Pet insurance","name":"Deductible","script":{"points":["HOW MUCH IS MY DEDUCTIBLE:\nGo to DOGPARK > PLANS > PLAN DETAILS","CHANGING YOUR DEDUCTIBLE:\nIf you would like to lower your deductible, please keep in mind that we would need to cancel your current policy and have you re-enroll. This process includes a few important risks:","- Waiting Periods: These will reset to day one as if you were a new member.\n- Pre-existing Conditions: Any health issues, symptoms, or injuries that occurred while your current policy was active will be viewed as \"pre-existing\" under the new policy. This means they would likely be excluded from future coverage.","The deductible amount depends on the customer's selected plan."],"alert":"The deductible is the amount a customer pays out-of-pocket for covered vet services before the insurance starts reimbursing. It is an annual deductible, meaning customers only need to meet it once per policy year, rather than for every individual visit or incident."}},{"cat":"insurance","label":"Pet insurance","name":"Dental Coverage","script":{"points":["What Is Covered?\nPeriodontal Disease: Extractions and endodontic treatment for canine and carnassial teeth are covered, provided the pet had no signs of disease before the policy started.","If your pet is 3+ years old: They must have had a cleaning under anesthesia within the 13 months before the claim to be eligible.","If your pet is under 3: No cleaning requirement, just a \"no pre-existing conditions\" rule.","Traumatic Fractures: Extractions and root canals due to oral trauma are covered (unless caused by a pre-existing habit of inappropriate chewing).","Baby Teeth & Cysts: Extractions are covered if the pet was enrolled before they turned 6 months old.","What IS NOT Covered?\n* Routine Maintenance (Prophylaxis): Teeth scaling, cleaning, polishing, and all associated costs (anesthesia, blood work, fluids) are not covered for any reason.\n* Preventative Items: Toothbrushes, toothpaste, dental food, and rinses.\n* Specific Teeth: Endodontic treatment for teeth other than the canines and carnassials."],"alert":"Whether dental is covered depends on the type of procedure and your pet's age. While the policy covers major treatments like extractions and root canals for certain teeth, it does not cover routine cleanings."}},{"cat":"insurance","label":"Pet insurance","name":"Exotic Pets Covered","script":{"points":["At this time, the Nibbles pet insurance benefit is only available for dogs and cats. Coverage for horses, birds, reptiles, or other exotic pets isn't currently supported.","You're still welcome to apply for the Nibbles Credit Card. It's a Mastercard and can be used anywhere Mastercard is accepted.","If your veterinarian's point-of-sale system uses the standard vet merchant code (0742), your purchase will still qualify for 3x reward points, even if the transaction isn't for your dog or cat. You'll also earn 1x reward points on all other purchases everywhere Mastercard is accepted."]}},{"cat":"insurance","label":"Pet insurance","name":"How Insurance Works","script":{"points":["Nibbles pet insurance works like a safety net for those unexpected vet bills. You can see any licensed vet you like. You'll just pay the bill upfront which you can actually do using your Nibbles Credit Card and then send us a photo of the receipt and medical notes. We'll review everything and reimburse you for the covered portion of the bill. It's that simple!","Please note that, like most providers, we do not cover pre-existing conditions (illnesses or injuries your pet had before your policy started)."]}},{"cat":"insurance","label":"Pet insurance","name":"Reimbursement Rate","script":{"points":["Once you pay your deductible, the insurance coverage will reimburse 80% of covered procedures.","Reimbursement happens once a claim is approved and a check is sent by mail to your home address on file"],"alert":"The percentage of covered costs insurance pays after your deductible."}},{"cat":"insurance","label":"Pet insurance","name":"Baseline Of Health","script":{"points":["A baseline of health exam is a vet visit done at or near the time of enrollment to document the pet's current health status.","This helps determine what is pre-existing and what may be covered.","Just keep in mind that if the vet finds anything new today [like a heart murmur or a skin condition] it would be considered a 'pre-existing condition' for future claims. Everything else that happens after today, though, will be tracked against this clean slate!"],"alert":"It actually acts as our starting point! We'll use the records from today or previous months records to establish their 'baseline' health."}},{"cat":"insurance","label":"Pet insurance","name":"Repetitive Behavior (Ingestions)","script":{"points":["This is a very specific policy rule regarding \"Ingestion\" (when a pet eats something they shouldn't, like a sock or a toxic plant). It's important to explain this clearly so the customer understands that while they are covered now, there is a limit to how many \"accidents\" of the same type are allowed before it's seen as a behavioral issue.","Nibbles covers these types of incidents up to two times within an 18-month period. If it happens more than twice in that timeframe, it's categorized as 'repetitive behavior.' This just means that future claims for eating non-food items might not be eligible. We always recommend a quick chat with your vet about preventative tips to keep [Pet Name] from making this a habit!"]}},{"cat":"insurance","label":"Pet insurance","name":"My Pet Is Already Sick or Injured","script":{"points":["If your pet's already sick or injured, it may be too late. As with all pet insurance, pre-existing conditions are not covered, so if a medical illness, injury, or health condition was known prior to you starting a pet insurance plan, your vet bill would not be covered.","However, if you purchase pet insurance and your pet develops diabetes, arthritis, allergies, cancer or heart disease, treatment would be covered under your pet health plan."]}},{"cat":"insurance","label":"Pet insurance","name":"How To Add Premium Add-ons","script":{"points":["Add-ons: Wellness Plan\n* Vet Visits & Exam Fees coverage\n* Prescription RX Coverage\n* Physical Therapy"],"alert":"To add prescription coverage, we would need to cancel your current policy and rewrite a new one.\nThis means that your waiting periods will be reset, and any issues from the current policy will become pre-existing conditions on the new policy and won't be covered."}},{"cat":"insurance","label":"Pet insurance","name":"Policy Coverage / Complementary Base Insurance","script":{"points":["Accidents & injuries","Hereditary & congenital conditions","Emergency care","Surgery","Cancer treatment","Outpatient care","Dental disease and fractures","Illnesses","Diagnostic & testing","Hospitalization","Specialist care","MRI, CT scan & X-ray","Ongoing & chronic conditions"],"alert":"The Nibbles Credit Card includes a complimentary base insurance policy for one eligible pet. This plan is designed for unexpected medical needs with an 80% reimbursement rate after the annual deductible is met.\n\nThe base plan focuses on Accident and Illness coverage, including:"}},{"cat":"insurance","label":"Pet insurance","name":"Senior Pet Fee","script":{"points":["As your pet gets older, there might be an extra fee called a senior pet fee. If this fee is required, you'll get an email at least 30 days before it's time to renew, and it will include the new rates and details.","The senior pet fee doesn't depend on your pet's past health issues. Instead, it's determined by factors like your pet's age, breed, and inflation rates."]}},{"cat":"insurance","label":"Pet insurance","name":"Total Insurance Premium","script":{"points":["Because the Nibbles Pet Rewards Card comes with complimentary base insurance, the customer doesn't pay a monthly bill for it. However, insurance regulations require that the total annual value of that benefit be disclosed.","Total Annual Premium: The $381.96 is the total cost of the insurance for the entire year.\nComplimentary Benefit: Since they have the Nibbles credit card, Lead Bank (the card issuer) pays this premium on their behalf.","Transparency: It shows up in their account or statement so they can see the actual dollar value of the benefit they are receiving for free."]}},{"cat":"insurance","label":"Pet insurance","name":"Unsure Of My Pet's Age","script":{"points":["If the pet's exact birth date is unknown, an estimated age can be used at enrollment.","A vet can provide an estimated age based on a physical exam.","Advise the customer to use their best estimate and update the information when confirmed.","Note that age affects premium pricing and senior pet fee eligibility."],"alert":"No worries at all! If you're unsure of your pet's age, your vet can help you determine an estimate based on their health, size, and other factors. They have the expertise to give you a good idea of how old your pet is, even if you don't have an exact birthdate."}},{"cat":"insurance","label":"Pet insurance","name":"Wellness plan price","script":{"points":["Spay & Neuter or Dental Cleaning $150","Blood, Fecal, or Parasite Exam $70","Flea & Tick Prevention $65","Wellness Exam Fee $50","Vaccination or Titer $40","Microchip $40","Heartworm Prevention $30","Heartworm Test or FELV Screen $30","Urinalysis or ERD $25","Deworming $20","Rabies Vaccination $15","Total Annual Benefits $535","No Deductible: Unlike the base policy, the Wellness Plan is a separate program where claims are not subject to your deductible or coinsurance.","Urinalysis (UA): This is covered under a separate category, Urinalysis or ERD, with an additional annual limit of $25.","Waiting Period: Coverage for wellness benefits begins at 12:01 AM the day after your policy is finalized."],"alert":"The plan provides a total annual maximum reimbursement of $535 across the following categories:\nService Category Annual Limit"}},{"cat":"insurance","label":"Pet insurance","name":"Wellness Plan - Cancel And Rewrite","script":{"points":["The Wellness Plan covers several routine expenses, including your dog's annual exam and essential preventatives:","Annual Wellness Exam: Covers the physical check-up cost.","Vaccines: Includes coverage for routine vaccinations and titers (like Rabies and Distemper).","Flea, Tick, and Heartworm Meds: Reimburses you for these monthly preventative treatments.","Other Services: Also covers items like heartworm tests, fecal exams, blood work, deworming, and even microchipping.","The cost of wellness exams and vaccines does not contribute to your deductible. These services are covered under the Wellness Plan separate from your core insurance policy and are not subject to a deductible or coinsurance. Each service carries its own annual reimbursement limit."],"alert":"If you want to add a Wellness Plan to an active policy right away, we have to do what's called a \"cancel and rewrite.\" This means we would close your current policy and start a brand-new one that includes the wellness benefits. Waiting periods would reset. If you would rather not restart your policy right now, you can also add the Wellness Plan easily when it is time to renew your policy for the next year."}},{"cat":"insurance","label":"Pet insurance","name":"How much will it cost to add a pet?","script":{"points":["Log In: \"First, please log in to your account at nibbles.com or open the Nibbles app.\"","Add Pet: \"Once you're on the home screen, look for the button that says 'Add a Pet'. It's usually right next to your current pet's profile.\"","Pet Info: \"You'll just need to enter the new pet's name, age, and breed. This helps the system calculate the best plan for them.\"","Choose Plan: \"You can then select their coverage level. You can choose the same plan as your first pet or customize a new one."],"alert":"The cost for additional pet policies can vary based on a few factors such as breed, location, age, and more."}},{"cat":"insurance","label":"Pet insurance","name":"Add A Pet Is Unavailable","script":{"points":["Add a Pet is currently undergoing maintenance.","At this time, there is no estimated timeframe for when the system will be back online.","For this reason, we recommend waiting until you receive notification that enrollment features are available again"]}},{"cat":"insurance","label":"Pet insurance","name":"Euthanasia","script":{"points":["Express genuine empathy - this is a very difficult time for the customer.","Euthanasia may be covered if it is deemed a humane and medically necessary procedure by a licensed vet.","Advise the customer to file a claim with the vet's documentation and invoice.","After the pet is deceased, the policy will need to be cancelled."],"alert":"Euthanasia is eligible for coverage under our Illness and Injury plan as long as the condition it is recommended for is eligible for coverage and when it's deemed necessary by the vet for humane reasons. Cremation and burial costs are not covered."}},{"cat":"insurance","label":"Pet insurance","name":"Neutering or Spaying Coverage","script":{"points":["Spay and neuter procedures are not covered under the base policy.","A wellness add-on plan may cover or partially cover spay/neuter.","They may be eligible for reimbursement through the optional Wellness Plan, which has an annual limit of $150 for this service."]}},{"cat":"insurance","label":"Pet insurance","name":"Add-Ons Rainwalk","script":{"points":["Adding a wellness plan involves a \"cancel and rewrite\" process, where we replace your current policy with a new one that includes the wellness add-ons.","Please keep in mind two important factors regarding this change:","Waiting Periods: All waiting periods (typically 14 days) will restart from day one.","Pre-existing Conditions: Any symptoms or illnesses your pet had while the current policy was active will be considered pre-existing under the new policy and will not be covered."],"alert":"If you'd like an immediate quote to see how much this would cost per month, please contact our team at 844-520-0041. They can provide the pricing details. However, please note that since the \"add a pet\" feature is not yet available, we cannot add these add-ons to your policy at this time; you will be notified once it becomes available."}},{"cat":"other","label":"Other","name":"PO Box Address","script":{"points":["We do not take PO BOX as address."]}},{"cat":"other","label":"Other","name":"Add Authorized User","script":{"points":["Unfortunately, we don't currently have the option to add additional users to your card. We're always working on expanding our features, so your interest in this is definitely noted."]}},{"cat":"other","label":"Other","name":"Close / Cancel My Account","script":{"points":["I'm truly sorry to hear that. I just want to make sure we have everything covered for you. Would you like me to cancel only the pet insurance plans while keeping your credit card active?","I highly recommend keeping your Nibbles Credit Card open. Since there is no annual fee, it costs you nothing to keep the account active. You will continue to benefit from:\n3x Points: Earn rewards on every dollar spent at the vet and on pet supplies.\nCredit Line: You'll still have a dedicated financial cushion for any future pet emergencies.","Once confirmed, we'll be all set to assist you."]}},{"cat":"other","label":"Other","name":"Code Not Received","script":{"points":["I'm sorry to hear you're having trouble receiving your verification code. This is often caused by mobile carrier filters or temporary network delays.","To ensure the code is going to the right place, please keep in mind:\n* If you enter your email address, the code will be sent to your inbox.\n* If you enter your mobile number, the code will be sent via text message.","If you still haven't received the code in your phone number, please contact your mobile service provider and request that they enable short-code messaging on your account. This will allow our automated verification texts to reach your device. For your email, check your Spam/Blocked folder: Ensure your phone isn't filtering out messages from unknown or short-code numbers.","If issue persists: escalate."]}},{"cat":"other","label":"Other","name":"Contacted via FB & IG","script":{"points":["All social media messages we close them out. They are responded to separately."]}},{"cat":"other","label":"Other","name":"Phone Numbers","script":{"points":["1-888-267-9970 - NIBBLES","1-844-520-0041 - RAINWALK","1-877-327-0471 - ODIE"]}},{"cat":"other","label":"Other","name":"No Account in Dogpark - Nibble Tech vs Nibbles card","script":{"points":["I am unable to locate an account using this email address or phone number.","Is there another email or phone number you might have used?","Could you please confirm if you are looking for Nibbles (pet insurance and credit card) or Nibble (the tech company)? We are often confused with them due to the similar names.","If you are a Nibbles Pet customer, please provide any alternative email or the last four digits of the Nibbles card."]}},{"cat":"other","label":"Other","name":"Nibbles not available in WA, CO, MA, ME","script":{"points":["Washington","Massachusetts","Maine","Colorado"],"alert":"Nibbles is available in most states and the District of Columbia (DC). However, our services are not currently offered in the following states:"}},{"cat":"other","label":"Other","name":"Owner Is Not The Caller","script":{"points":["For security and privacy reasons, the Nibbles Pet Rewards Credit Card does not allow authorized users or third-party representatives to speak on behalf of the account holder for account-specific.","For security and to comply with federal privacy laws, I can only discuss specific account details with the primary account holder. If they are available, I can wait while you put them on the line for verification"]}},{"cat":"other","label":"Other","name":"How to Subscribe / Cancel Pluto","script":{"points":["To cancel your Pluto subscription, just log into your Nibbles dashboard. Look for the two lines (= menu) in the upper left corner. From there, tap on Products, then select Manage Subscription. You'll see the option there to handle your Pluto account, including the Cancel or Subscribe buttons depending on your current status."]}},{"cat":"cc","label":"Credit card","name":"Statement / Document / Transaction","script":{"points":["Sign in to your Nibbles dashboard here:","Click the two lines in the top left corner to open the menu.","From the menu, select \"Nibbles Credit Card.\"","Click the \"Manage\" tab -> \"Statements and Documents.\""]}},{"cat":"other","label":"Other","name":"Unable To Complete Payment Set Up","script":{"points":["To fix this, could you please refresh your browser page or log out and back in? When you go to submit the payment again, just double-check that the Payment Date is set to today's date or a future date. That should clear the error right away!"],"alert":"This is a common technical \"glitch\" where the customer's browser is essentially living in the past. Because they are looking at a cached (saved) version of the payment page, the date field might be defaulting to yesterday or an earlier hour, which our system (Lead Bank) immediately rejects as a \"decline."}},{"cat":"other","label":"Other","name":"Tier 2 Is Not Available After 6PM","script":{"points":["I'd love to get you an answer right away, but the dedicated team that handles these specific requests has just wrapped up for the day. But they'll be back in and ready to dive into this first thing tomorrow morning. To simplify the process, we will provide a status update via email tomorrow."]}},{"cat":"other","label":"Other","name":"Address Mismatch","script":{"points":["1. Government-issued photo ID (unexpired).\nDriver's license, state ID, or passport. The name must match your account.","2. Proof of address that matches the new address:\n- Utility bill (within the last 90 days)\n- Bank statement (within the last 90 days)\n- Property tax statement"],"alert":"I'll need to collect some documentation for security purposes. Please send both of the following:"}},{"cat":"insurance","label":"Pet insurance","name":"Pro-Rated Refund For Premium","script":{"points":["Pro-rated Refund: Yes, you are entitled to a pro-rated refund. This means we will refund the portion of your premium covering the period from your cancellation date to the end of your current billing cycle."]}},{"cat":"cc","label":"Credit card","name":"Refund Timeline","script":{"points":["Refunds typically process within 5-10 business days.","Credit card refunds may take 3-5 business days depending on the bank.","Bank transfer (ACH) refunds may take up to 10 business days.","If the customer has not received their refund after the window: escalate with transaction details."]}},{"cat":"other","label":"Other","name":"Forgot Password","script":{"points":["Actually, Nibbles makes it easy, you don't have to remember a password at all! Every time you sign in, we send a unique 6-digit code directly to your email. Just enter your email address on the login page, check your inbox (and your Spam folder just in case), and enter that code to get right back into your account.","Don't worry if you can't get into your email! You can also log in to your Nibbles account using your registered mobile phone number. Just select the phone option on the sign-in page, and we'll text you a secure 6-digit code to get you back into your account immediately."]}},{"cat":"other","label":"Other","name":"Add Secondary Email","script":{"points":["Currently, the Nibbles platform generally only sends login verification codes to the primary email address on file. While you cannot add a secondary email specifically for receiving these codes, you can update your primary contact information or reach out to support for specialized account configurations."]}},{"cat":"other","label":"Other","name":"Cancellation fees","script":{"points":["Fees & Conditions: There are no cancellation fees or hidden penalties for ending your policy. Once cancelled, coverage for Stanley will end immediately on the date you choose.","If the customer disputes the fee: escalate to Tier 2.","After cancellation, a pro-rated refund for unused premium may still apply."]}},{"cat":"other","label":"Other","name":"Change Address","script":{"points":["Always check the tenure of the account to see if it is less than 60 days old before asking for proof of address. We do not accept electronic copies of proof of address. Must be scanned copy.","Utility Bill (within the last 90 days)","Bank statement (within the last 90 days)","Property Tax Statement","Mortgage Statement (within the last 90 days)","Lease / Rental Agreement (must include all pages and signature of lessor and lessee)"],"alert":"Account creation is greater than 60 days + has positive repayment history (made on-time payments) = We don't need proof of address!"}},{"cat":"other","label":"Other","name":"Change Account Owner's Name","script":{"points":["We kindly ask to provide a valid ID or official document that shows the updated name. This will help us process and verify the requested change in our records. Accepted documents may include a government-issued ID or any legal document reflecting the name change."]}},{"cat":"insurance","label":"Pet insurance","name":"Add-Ons Is Unavailable","script":{"points":["I completely understand that you'd like to know the exact pricing. At this time, we're unable to provide the precise cost yet, as the system requires us to first process the update before generating the prorated amount.","To explain further, adding these add-ons involves a process called cancel and rewrite. This means your current pet policy would be canceled and replaced with a new one that includes the requested add-ons. As part of this process, we need to re-add your pet in our system to generate the updated cost.","All waiting periods (typically 14 days) will restart from day one.\nAny health issues or symptoms that occurred while your current policy was active will be considered pre-existing under the new policy and will not be covered.","Additionally, our enrollment portal (Add a Pet) is currently undergoing maintenance. Because of this, we are currently unable to complete the process needed to generate the updated cost. At this time, there is no estimated timeframe for when the system will be back online.","For this reason, we recommend waiting until you receive notification that enrollment features are available again. Once the system is restored, you may resubmit your request, and we will provide the exact prorated cost and assist you in finalizing your updated coverage."]}},{"cat":"cc","label":"Credit card","name":"Manual Linking of Bank Account","script":{"points":["Transfer to tier 2"],"alert":"If the customer is unable to add their bank account to dashboard."}}];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'nibbles_kb_topics';
+let topics = [];
+let currentTab = 'search';
+let selectedIndex = null;
+let editingNew = false;
+let searchActiveCat = 'all';
+
+function loadTopics() {
+  // Always load fresh DEFAULT_TOPICS when file is updated
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const savedVer = localStorage.getItem(STORAGE_KEY + '_ver');
+    const curVer = String(DEFAULT_TOPICS.length);
+    if (saved && savedVer === curVer) { topics = JSON.parse(saved); return; }
+  } catch(e) {}
+  topics = JSON.parse(JSON.stringify(DEFAULT_TOPICS));
+  try { localStorage.setItem(STORAGE_KEY + '_ver', String(DEFAULT_TOPICS.length)); } catch(e) {}
+}
+
+function saveTopics() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(topics)); } catch(e) {}
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function badgeClass(cat) {
+  return {cc:'badge-cc',claims:'badge-claims',insurance:'badge-insurance',other:'badge-other'}[cat]||'badge-other';
+}
+function catLabel(cat) {
+  return {cc:'Credit card',claims:'Claims',insurance:'Pet insurance',other:'Other'}[cat]||cat;
+}
+function hl(text, q) {
+  if (!q) return text;
+  return text.replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'), '<mark>$1</mark>');
+}
+function toast(msg, icon='ti-check') {
+  const el = document.getElementById('toast');
+  el.innerHTML = `<i class="ti ${icon}"></i> ${msg}`;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ── TAB SWITCH ────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('searchTab').style.display = tab === 'search' ? '' : 'none';
+  document.getElementById('browseTab').style.display = tab === 'browse' ? '' : 'none';
+  document.getElementById('sidebar').style.display = tab === 'browse' ? '' : 'none';
+  document.getElementById('tab-search').classList.toggle('active', tab === 'search');
+  document.getElementById('tab-browse').classList.toggle('active', tab === 'browse');
+  if (tab === 'browse') renderSidebar();
+}
+
+// ── SEARCH TAB ────────────────────────────────────────────────────────────────
+function initSearchFilters() {
+  const row = document.getElementById('searchFilters');
+  const cats = [{v:'all',l:'All'},{v:'cc',l:'Credit card'},{v:'claims',l:'Claims'},{v:'insurance',l:'Pet insurance'},{v:'other',l:'Other'}];
+  row.innerHTML = cats.map(c => `<button class="tab-btn ${c.v===searchActiveCat?'active':''}" onclick="setSearchCat('${c.v}')">${c.l}</button>`).join('');
+}
+function setSearchCat(cat) {
+  searchActiveCat = cat;
+  initSearchFilters();
+  renderSearch();
+}
+function renderSearch() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const filtered = topics.filter(t =>
+    (searchActiveCat === 'all' || t.cat === searchActiveCat) &&
+    (!q || t.name.toLowerCase().includes(q) || t.label.toLowerCase().includes(q))
+  );
+  document.getElementById('resultsCount').textContent =
+    filtered.length === topics.length ? `${topics.length} topics` : `${filtered.length} of ${topics.length} topics`;
+  const grid = document.getElementById('resultsGrid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="no-results">No topics found</div>';
+    document.getElementById('searchDetail').innerHTML = '';
+    return;
+  }
+  grid.innerHTML = filtered.map(t => {
+    const i = topics.indexOf(t);
+    return `<div class="topic-card" onclick="showSearchDetail(${i})">
+      <div class="cat-badge ${badgeClass(t.cat)}">${t.label}</div>
+      <div class="t-name">${hl(t.name, q)}</div>
+    </div>`;
+  }).join('');
+}
+function showSearchDetail(i) {
+  const t = topics[i]; const s = t.script;
+  let html = `<div class="detail-wrap" style="margin-top:1rem">
+    <div class="detail-header">
+      <div><div class="cat-badge ${badgeClass(t.cat)}" style="margin-bottom:8px">${t.label}</div><div class="detail-title">${t.name}</div></div>
+    </div>`;
+  if (s.alert) html += `<div class="alert-box"><i class="ti ti-alert-triangle" style="font-size:14px;margin-right:6px;vertical-align:-1px"></i>${s.alert}</div>`;
+  html += `<div class="script-section"><h4>Talking points</h4><ul>${s.points.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+    <div class="copy-bar">
+      <button class="icon-btn" id="copybtn-${i}" onclick="copyTopic(${i})"><i class="ti ti-copy"></i> Copy talking points</button>
+      <button class="icon-btn" onclick="switchTab('browse');setTimeout(()=>{selectTopic(${i})},50)"><i class="ti ti-edit"></i> Edit this topic</button>
+    </div></div>`;
+  document.getElementById('searchDetail').innerHTML = html;
+  document.getElementById('searchDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function copyTopic(i) {
+  const t = topics[i];
+  const text = `${t.name}\n\n`+(t.script.alert?`NOTE: ${t.script.alert}\n\n`:'')+t.script.points.map((p,n)=>`${n+1}. ${p}`).join('\n');
+  navigator.clipboard.writeText(text).then(()=>toast('Copied to clipboard!'));
+}
+
+// ── BROWSE / SIDEBAR ──────────────────────────────────────────────────────────
+function filterSidebar() { renderSidebar(); }
+function renderSidebar() {
+  const q = document.getElementById('sidebarSearch').value.trim().toLowerCase();
+  const cat = document.getElementById('sidebarCat').value;
+  const list = document.getElementById('topicList');
+  const filtered = topics.filter(t =>
+    (cat === 'all' || t.cat === cat) &&
+    (!q || t.name.toLowerCase().includes(q))
+  );
+  if (!filtered.length) { list.innerHTML = '<div style="padding:12px;font-size:12px;color:var(--text3);text-align:center">No topics found</div>'; return; }
+  list.innerHTML = filtered.map(t => {
+    const i = topics.indexOf(t);
+    return `<div class="topic-item ${selectedIndex===i?'active':''}" id="si-${i}" onclick="selectTopic(${i})">
+      <div class="ti-name">${t.name}</div>
+      <div class="ti-cat">${t.label}</div>
+    </div>`;
+  }).join('');
+}
+function selectTopic(i) {
+  selectedIndex = i; editingNew = false;
+  renderSidebar();
+  showDetailView(i);
+}
+
+// ── DETAIL VIEW ───────────────────────────────────────────────────────────────
+function showDetailView(i) {
+  const t = topics[i]; const s = t.script;
+  let html = `<div class="detail-wrap">
+    <div class="detail-header">
+      <div><div class="cat-badge ${badgeClass(t.cat)}" style="margin-bottom:8px">${t.label}</div><div class="detail-title">${t.name}</div></div>
+      <div class="detail-actions">
+        <button class="icon-btn" id="copybtn2-${i}" onclick="copyTopic(${i})"><i class="ti ti-copy"></i> Copy</button>
+        <button class="icon-btn primary" onclick="showEditForm(${i})"><i class="ti ti-edit"></i> Edit</button>
+        <button class="icon-btn danger" onclick="confirmDelete(${i})"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>`;
+  if (s.alert) html += `<div class="alert-box"><i class="ti ti-alert-triangle" style="font-size:14px;margin-right:6px;vertical-align:-1px"></i>${s.alert}</div>`;
+  html += `<div class="script-section"><h4>Talking points</h4><ul>${s.points.map(p=>`<li>${p}</li>`).join('')}</ul></div></div>`;
+  document.getElementById('detailPanel').innerHTML = html;
+}
+
+// ── EDIT FORM ─────────────────────────────────────────────────────────────────
+function showEditForm(i) {
+  const t = i !== null ? topics[i] : {cat:'other',label:'Other',name:'',script:{alert:'',points:['']}};
+  const isNew = i === null;
+  let html = `<div class="detail-wrap"><div class="editor-form">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <strong style="font-size:15px">${isNew?'New topic':'Edit topic'}</strong>
+      ${!isNew?`<button class="icon-btn danger" onclick="confirmDelete(${i})"><i class="ti ti-trash"></i> Delete</button>`:''}
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Category</label>
+        <select id="ef-cat" onchange="document.getElementById('ef-label').value=({cc:'Credit card',claims:'Claims',insurance:'Pet insurance',other:'Other'})[this.value]">
+          <option value="cc" ${t.cat==='cc'?'selected':''}>Credit card</option>
+          <option value="claims" ${t.cat==='claims'?'selected':''}>Claims</option>
+          <option value="insurance" ${t.cat==='insurance'?'selected':''}>Pet insurance</option>
+          <option value="other" ${t.cat==='other'?'selected':''}>Other</option>
+        </select>
+      </div>
+      <input type="hidden" id="ef-label" value="${t.label}" />
+    </div>
+    <div class="form-group">
+      <label>Topic title</label>
+      <input type="text" id="ef-name" value="${escHtml(t.name)}" placeholder="e.g. How to activate my card" />
+    </div>
+    <div class="form-group">
+      <label>Alert / warning note <span style="font-weight:400;color:var(--text3)">(optional — leave blank if not needed)</span></label>
+      <textarea id="ef-alert" placeholder="Yellow warning box text…" rows="2">${escHtml(t.script.alert||'')}</textarea>
+    </div>
+    <div class="form-group">
+      <label>Talking points</label>
+      <div class="points-list" id="ef-points">
+        ${t.script.points.map((p,pi)=>pointRow(p,pi)).join('')}
+      </div>
+      <button class="add-point-btn" onclick="addPoint()" style="margin-top:6px"><i class="ti ti-plus"></i> Add point</button>
+    </div>
+    <div class="info-note"><i class="ti ti-info-circle" style="font-size:13px;margin-right:4px"></i>Changes are saved to your browser and persist after closing — no file editing needed.</div>
+    <div class="editor-actions">
+      <button class="icon-btn primary" onclick="saveTopic(${i})"><i class="ti ti-device-floppy"></i> Save topic</button>
+      <button class="icon-btn" onclick="${isNew?'cancelNew()':'showDetailView('+i+')'}">Cancel</button>
+    </div>
+  </div></div>`;
+  document.getElementById('detailPanel').innerHTML = html;
+}
+
+function pointRow(text, idx) {
+  return `<div class="point-row" id="pr-${idx}">
+    <textarea oninput="autoResize(this)" rows="2">${escHtml(text)}</textarea>
+    <button onclick="removePoint(${idx})" title="Remove"><i class="ti ti-x"></i></button>
+  </div>`;
+}
+function autoResize(el) { el.style.height='auto'; el.style.height=el.scrollHeight+'px'; }
+function addPoint() {
+  const list = document.getElementById('ef-points');
+  const idx = list.children.length;
+  const div = document.createElement('div');
+  div.innerHTML = pointRow('', idx);
+  list.appendChild(div.firstChild);
+  reindexPoints();
+}
+function removePoint(idx) {
+  const row = document.getElementById('pr-'+idx);
+  if (row) row.remove();
+  reindexPoints();
+}
+function reindexPoints() {
+  const rows = document.querySelectorAll('#ef-points .point-row');
+  rows.forEach((row,i) => {
+    row.id = 'pr-'+i;
+    const btn = row.querySelector('button');
+    if (btn) btn.setAttribute('onclick','removePoint('+i+')');
+  });
+}
+
+function saveTopic(i) {
+  const name = document.getElementById('ef-name').value.trim();
+  const cat = document.getElementById('ef-cat').value;
+  const alert_ = document.getElementById('ef-alert').value.trim();
+  const points = Array.from(document.querySelectorAll('#ef-points textarea')).map(t=>t.value.trim()).filter(Boolean);
+  if (!name) { toast('Please enter a topic title', 'ti-alert-circle'); return; }
+  if (!points.length) { toast('Please add at least one talking point', 'ti-alert-circle'); return; }
+  const entry = { cat, label: catLabel(cat), name, script: { points } };
+  if (alert_) entry.script.alert = alert_;
+  if (i === null) { topics.push(entry); selectedIndex = topics.length - 1; }
+  else { topics[i] = entry; selectedIndex = i; }
+  saveTopics();
+  editingNew = false;
+  renderSidebar();
+  showDetailView(selectedIndex);
+  renderSearch();
+  toast('Topic saved!');
+}
+
+function newTopic() {
+  selectedIndex = null; editingNew = true;
+  renderSidebar();
+  showEditForm(null);
+}
+function cancelNew() {
+  editingNew = false;
+  document.getElementById('detailPanel').innerHTML = `<div class="empty-state"><i class="ti ti-hand-click"></i><p>Select a topic from the sidebar to view or edit it,<br>or click <strong>Add new topic</strong> to create one.</p></div>`;
+}
+
+function confirmDelete(i) {
+  const t = topics[i];
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `<div class="modal">
+    <h3>Delete topic?</h3>
+    <p>Are you sure you want to delete <strong>${escHtml(t.name)}</strong>? This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="icon-btn" onclick="this.closest('.modal-overlay').remove()">Cancel</button>
+      <button class="icon-btn danger" onclick="deleteTopic(${i});this.closest('.modal-overlay').remove()"><i class="ti ti-trash"></i> Delete</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+function deleteTopic(i) {
+  topics.splice(i, 1);
+  saveTopics();
+  selectedIndex = null;
+  renderSidebar();
+  renderSearch();
+  document.getElementById('detailPanel').innerHTML = `<div class="empty-state"><i class="ti ti-hand-click"></i><p>Select a topic from the sidebar.</p></div>`;
+  toast('Topic deleted', 'ti-trash');
+}
+
+function escHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadTopics();
+initSearchFilters();
+renderSearch();
+</script>
+</body>
+</html>
